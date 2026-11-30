@@ -1,5 +1,5 @@
 {
-  "last_haf_done": "HAF093",
+  "last_haf_done": "HAF094",
   "telegram_update_id_watermark": 424285555,
   "history": [
     {
@@ -86,6 +86,12 @@
       "date": "2026-11-28",
       "slug": "hoa-qua-trung-tet-va-an",
       "post_id": 14
+    },
+    {
+      "haf": "HAF094",
+      "date": "2026-11-30",
+      "slug": "kiem-tra-mam-qua-tet",
+      "post_id": 15
     }
   ]
 }
