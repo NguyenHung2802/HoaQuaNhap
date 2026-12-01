@@ -4,12 +4,15 @@
  *
  * Chạy tay:   node scripts/backup-db.js
  * Cron 3h sáng: 0 3 * * * cd /đường/dẫn/WebHoaQua && node scripts/backup-db.js >> logs/backup.log 2>&1
+ * Cron hàng tháng (1h sáng ngày mùng 1): 0 1 1 * * cd /đường/dẫn/WebHoaQua && node scripts/backup-db.js >> logs/backup.log 2>&1
  *
  * Biến môi trường (tùy chọn):
  *   BACKUP_DIR      thư mục lưu (mặc định /var/backups/hoaqua)
  *   BACKUP_KEEP_DAYS số ngày giữ (mặc định 7)
  *   BACKUP_MIN_FREE_MB dung lượng trống tối thiểu để chạy (mặc định 1024)
  *   RCLONE_REMOTE   nếu đặt (vd gdrive:hoaqua-backup) thì sao chép bản mới ra ngoài VPS bằng rclone
+ *   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_GROUP_ID (hoặc TELEGRAM_CHAT_ID) nếu đặt thì báo kết quả
+ *     sao lưu (thành công/thất bại) về group Telegram "Thông báo chốt đơn" (dùng chung với đơn hàng)
  *
  * Mật khẩu DB lấy từ DATABASE_URL trong .env và truyền cho pg_dump qua biến môi trường PGPASSWORD
  * (không xuất hiện trên dòng lệnh nên không lộ trong `ps`). Cần cài postgresql-client (pg_dump).
@@ -17,8 +20,28 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const https = require('https');
 const { spawn, spawnSync } = require('child_process');
 const { pipeline } = require('stream');
+
+/** Gửi tin nhắn Telegram, không ném lỗi nếu thất bại (sao lưu không nên fail vì lỗi thông báo). */
+function notifyTelegram(text) {
+    return new Promise((resolve) => {
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_CHAT_GROUP_ID || process.env.TELEGRAM_CHAT_ID;
+        if (!botToken || !chatId || botToken.includes('123456789')) return resolve();
+
+        const payload = JSON.stringify({ chat_id: chatId, text });
+        const url = new URL(`https://api.telegram.org/bot${botToken}/sendMessage`);
+        const req = https.request(
+            { hostname: url.hostname, path: url.pathname, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } },
+            (res) => { res.on('data', () => {}); res.on('end', resolve); }
+        );
+        req.on('error', () => resolve());
+        req.write(payload);
+        req.end();
+    });
+}
 
 const ROOT = path.join(__dirname, '..');
 
@@ -106,18 +129,31 @@ async function main() {
     const removed = pruneOldBackups(dir, keepDays);
     if (removed.length) console.log(`Đã xóa ${removed.length} bản cũ hơn ${keepDays} ngày.`);
 
+    let offSiteNote = 'Lưu ý: chưa đặt RCLONE_REMOTE, bản sao lưu chỉ nằm trên chính VPS này.';
     if (process.env.RCLONE_REMOTE) {
         const r = spawnSync('rclone', ['copy', out, process.env.RCLONE_REMOTE], { stdio: 'inherit' });
         if (r.status !== 0) throw new Error('rclone copy thất bại (bản sao lưu cục bộ vẫn còn).');
-        console.log('Đã sao chép ra ngoài VPS:', process.env.RCLONE_REMOTE);
+        offSiteNote = `Đã sao chép ra ngoài VPS: ${process.env.RCLONE_REMOTE}`;
+        console.log(offSiteNote);
     } else {
-        console.log('Lưu ý: chưa đặt RCLONE_REMOTE, bản sao lưu chỉ nằm trên chính VPS này.');
+        console.log(offSiteNote);
     }
+
+    await notifyTelegram(
+        [
+            '💾 SAO LƯU DỮ LIỆU — HẢI ANH FRUIT',
+            '━━━━━━━━━━━━━━━━━━━━',
+            `✅ Thành công: ${path.basename(out)} (${sizeMb}MB)`,
+            removed.length ? `🗑 Đã xóa ${removed.length} bản cũ hơn ${keepDays} ngày.` : '',
+            offSiteNote
+        ].filter(Boolean).join('\n')
+    );
 }
 
 if (require.main === module) {
-    main().catch((e) => {
+    main().catch(async (e) => {
         console.error(`[${new Date().toISOString()}] SAO LƯU THẤT BẠI: ${e.message}`);
+        await notifyTelegram(`🚨 SAO LƯU DỮ LIỆU THẤT BẠI — HẢI ANH FRUIT\n━━━━━━━━━━━━━━━━━━━━\n${e.message}\n\n👉 Kiểm tra VPS ngay, có nguy cơ mất dữ liệu nếu không khắc phục.`);
         process.exit(1);
     });
 }
