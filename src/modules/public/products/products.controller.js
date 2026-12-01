@@ -6,10 +6,12 @@ const { getActivePromotions, calculateBestPrice } = require('../../../utils/prom
  */
 exports.renderShop = async (req, res, next) => {
     try {
-        const { q, category, sort = 'newest', page = 1, minPrice, maxPrice } = req.query;
+        const { q, category, sort = 'newest', minPrice, maxPrice } = req.query;
         let { origin, status } = req.query;
         const limit = 12;
-        const skip = (parseInt(page) - 1) * limit;
+        // page=0, page=-1, page=abc... đều về trang 1 (skip âm làm Prisma ném lỗi 500)
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const skip = (page - 1) * limit;
 
         const where = { status: 'published' };
 
@@ -128,7 +130,7 @@ exports.renderShop = async (req, res, next) => {
             products: productsWithBestPrice,
             total,
             totalPages: Math.ceil(total / limit),
-            currentPage: parseInt(page),
+            currentPage: page,
             categories: parentCats,
             distinctOrigins,
             filters: { 
