@@ -286,6 +286,22 @@ exports.renderDetail = async (req, res, next) => {
     }
 };
 /**
+ * [GET] /product/:id/review - Endpoint này chỉ nhận POST để gửi đánh giá.
+ * Bot/trình duyệt lỡ GET vào đây thì chuyển hướng về trang sản phẩm tương ứng thay vì 404.
+ */
+exports.redirectReviewPage = async (req, res) => {
+    const id = parseInt(req.params.id, 10);
+    const product = Number.isInteger(id)
+        ? await db.product.findUnique({ where: { id }, select: { slug: true } })
+        : null;
+
+    if (product) {
+        return res.redirect(301, `/product/${product.slug}`);
+    }
+    return res.status(404).render('public/pages/404', { title: 'Không tìm thấy', layout: 'layouts/main' });
+};
+
+/**
  * [POST] /product/:id/review - Submit product review
  */
 exports.submitReview = async (req, res, next) => {

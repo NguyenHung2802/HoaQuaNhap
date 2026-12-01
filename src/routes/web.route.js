@@ -67,6 +67,7 @@ router.get('/return', (req, res, next) => { req.params.key = 'return_policy'; pa
 router.get('/page/:key', pagesController.renderPage);
 
 // Product Reviews
+router.get('/product/:id/review', publicProductsController.redirectReviewPage);
 router.post('/product/:id/review', publicProductsController.submitReview);
 
 // Cart & Checkout Pages
