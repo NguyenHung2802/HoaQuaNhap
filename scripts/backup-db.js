@@ -24,6 +24,10 @@ const https = require('https');
 const { spawn, spawnSync } = require('child_process');
 const { pipeline } = require('stream');
 
+// Script này chạy độc lập (cron/tay), không qua src/server.js nên cần tự nạp .env
+// (readDatabaseUrl bên dưới tự đọc riêng DATABASE_URL, nhưng TELEGRAM_* cần dotenv nạp vào process.env).
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
 /** Gửi tin nhắn Telegram, không ném lỗi nếu thất bại (sao lưu không nên fail vì lỗi thông báo). */
 function notifyTelegram(text) {
     return new Promise((resolve) => {

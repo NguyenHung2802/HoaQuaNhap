@@ -93,6 +93,12 @@
     <% } %>
 
     <!-- Floating Contact Popup -->
+    <% if (typeof widgets === 'undefined' || widgets.showChat) { %>
     <%- include('../partials/contact-popup') %>
+    <% } %>
+    <!-- Floating Quick Contact Buttons (Gọi ngay / Zalo) -->
+    <% if (typeof widgets === 'undefined' || widgets.showCall || widgets.showZalo) { %>
+    <%- include('../partials/quick-contact-buttons') %>
+    <% } %>
 </body>
 </html>

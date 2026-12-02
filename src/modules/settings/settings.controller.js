@@ -64,8 +64,56 @@ const updatePage = async (req, res, next) => {
     }
 };
 
+const widgetSettings = require('./widget-settings.service');
+
+const WIDGET_DESC = {
+    'widget.show_call': 'Hiện nút Gọi ngay',
+    'widget.show_zalo': 'Hiện nút Zalo',
+    'widget.show_chat': 'Hiện nút Nhắn tin để được tư vấn'
+};
+
+/**
+ * [GET] /admin/settings/widgets
+ */
+const renderWidgets = async (req, res, next) => {
+    try {
+        const s = await widgetSettings.get(true);
+        res.render('admin/settings/widgets', {
+            title: 'Nút liên hệ nổi',
+            s,
+            layout: 'layouts/admin'
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * [POST] /admin/settings/widgets
+ */
+const saveWidgets = async (req, res, next) => {
+    try {
+        for (const key of Object.keys(widgetSettings.KEYS)) {
+            const field = key.replace('widget.', '');
+            const value = req.body[field] === 'on' ? 'true' : 'false';
+            await prisma.setting.upsert({
+                where: { key },
+                update: { value },
+                create: { key, value, group_key: 'widget', description: WIDGET_DESC[key] }
+            });
+        }
+        widgetSettings.invalidate();
+        req.flash('success_msg', 'Đã lưu cài đặt nút liên hệ nổi.');
+        res.redirect('/admin/settings/widgets');
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderPagesList,
     renderEditPage,
-    updatePage
+    updatePage,
+    renderWidgets,
+    saveWidgets
 };

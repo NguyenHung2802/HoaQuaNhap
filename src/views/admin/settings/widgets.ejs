@@ -1,0 +1,49 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-0">Nút liên hệ nổi</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Nút liên hệ nổi</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<form method="POST" action="/admin/settings/widgets" class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="form-check form-switch p-3 bg-light rounded-4 border mb-3">
+                    <input class="form-check-input ms-0 me-3" type="checkbox" name="show_call" id="show_call" <%= s.showCall ? 'checked' : '' %>>
+                    <label class="form-check-label fw-bold" for="show_call"><i class="fas fa-phone-alt text-danger me-2"></i>Nút Gọi ngay</label>
+                    <div class="small text-muted mt-1">Nút đỏ góc dưới trái, bấm để gọi số 0865 223 169.</div>
+                </div>
+
+                <div class="form-check form-switch p-3 bg-light rounded-4 border mb-3">
+                    <input class="form-check-input ms-0 me-3" type="checkbox" name="show_zalo" id="show_zalo" <%= s.showZalo ? 'checked' : '' %>>
+                    <label class="form-check-label fw-bold" for="show_zalo"><i class="fas fa-comment text-primary me-2"></i>Nút Zalo</label>
+                    <div class="small text-muted mt-1">Nút xanh góc dưới trái, bấm để nhắn Zalo số 0865 223 169.</div>
+                </div>
+
+                <div class="form-check form-switch p-3 bg-light rounded-4 border mb-0">
+                    <input class="form-check-input ms-0 me-3" type="checkbox" name="show_chat" id="show_chat" <%= s.showChat ? 'checked' : '' %>>
+                    <label class="form-check-label fw-bold" for="show_chat"><i class="fas fa-comment-dots text-success me-2"></i>Nút "Nhắn tin để được tư vấn"</label>
+                    <div class="small text-muted mt-1">Nút xanh lá góc dưới phải, mở form để lại thông tin nhờ gọi lại.</div>
+                </div>
+            </div>
+            <div class="card-footer bg-white p-4 border-top-0 pt-0">
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold"><i class="fas fa-save me-2"></i>Lưu cài đặt</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 rounded-4 bg-light p-4">
+            <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2"></i>Lưu ý</h6>
+            <ul class="small ps-3 mb-0">
+                <li class="mb-2">Gạt tắt là nút biến mất khỏi toàn bộ website cho khách.</li>
+                <li>Thay đổi có hiệu lực trong khoảng 30 giây (bộ nhớ đệm).</li>
+            </ul>
+        </div>
+    </div>
+</form>

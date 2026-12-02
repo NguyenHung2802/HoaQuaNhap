@@ -57,6 +57,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 // Prisma setup
 const _prisma = require('./config/db');
 const categoryCache = require('./utils/category-cache');
+const widgetSettings = require('./modules/settings/widget-settings.service');
 
 // Session configuration
 const sessionConfig = {
@@ -120,6 +121,9 @@ app.use(async (req, res, next) => {
     } catch (e) {
         res.locals.globalCategories = [];
     }
+
+    // Bật/tắt các nút nổi (Gọi ngay / Zalo / Nhắn tin tư vấn) do admin cấu hình, có cache 30s
+    res.locals.widgets = await widgetSettings.get();
     next();
 });
 
