@@ -1,5 +1,5 @@
 {
-  "last_haf_done": "HAF084",
+  "last_haf_done": "HAF085",
   "telegram_update_id_watermark": 424285555,
   "history": [
     {
@@ -128,6 +128,12 @@
       "date": "2026-12-14",
       "slug": "khay-qua-noi-dia-va-nhap-khau",
       "post_id": 21
+    },
+    {
+      "haf": "HAF085",
+      "date": "2026-12-16",
+      "slug": "chon-qua-le-truoc-mot-ngay",
+      "post_id": 22
     }
   ]
 }
