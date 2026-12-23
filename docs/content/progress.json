@@ -1,5 +1,5 @@
 {
-  "last_haf_done": "HAF100",
+  "last_haf_done": "HAF003",
   "telegram_update_id_watermark": 424285555,
   "history": [
     {
@@ -146,6 +146,12 @@
       "date": "2026-12-21",
       "slug": "khay-qua-nguyen-va-cat-san",
       "post_id": 24
+    },
+    {
+      "haf": "HAF003",
+      "date": "2026-12-23",
+      "slug": "tao-envy",
+      "post_id": 25
     }
   ]
 }
