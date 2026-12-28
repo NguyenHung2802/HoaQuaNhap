@@ -1,5 +1,5 @@
 {
-  "last_haf_done": "HAF005",
+  "last_haf_done": "HAF006",
   "telegram_update_id_watermark": 424285555,
   "history": [
     {
@@ -162,6 +162,12 @@
       "date": "2026-12-26",
       "slug": "nho-do-khong-hat",
       "post_id": 26
+    },
+    {
+      "haf": "HAF006",
+      "date": "2026-12-28",
+      "slug": "nho-xanh-khong-hat",
+      "post_id": 27
     }
   ]
 }
