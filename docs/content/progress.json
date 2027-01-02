@@ -1,5 +1,5 @@
 {
-  "last_haf_done": "HAF008",
+  "last_haf_done": "HAF011",
   "telegram_update_id_watermark": 424285555,
   "history": [
     {
@@ -178,6 +178,20 @@
       "date": "2026-12-30",
       "slug": "cherry-do",
       "post_id": 28
+    },
+    {
+      "haf": "HAF009",
+      "ghi_chu": "bỏ qua - chưa có hàng thật"
+    },
+    {
+      "haf": "HAF010",
+      "ghi_chu": "bỏ qua - chưa có hàng thật"
+    },
+    {
+      "haf": "HAF011",
+      "date": "2027-01-02",
+      "slug": "kiwi-vang",
+      "post_id": 29
     }
   ]
 }
